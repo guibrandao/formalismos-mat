@@ -22,3 +22,4 @@ session Formalismos = HOL +
     "KBO"
     "Confluence"
     "Parallel_Closed"
+    "Dependency_Pairs"

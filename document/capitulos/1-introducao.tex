@@ -24,12 +24,13 @@
 		\thy{Kruskal} & mergulho homeomórfico e Teorema de Kruskal & \cite{BN98}, 5.4 \\
 		\thy{Simplification_Orders} & ordens de simplificação & \cite{BN98}, 5.4 \\
 		\thy{LPO}, \thy{KBO} & ordens lexicográficas de caminhos e de Knuth--Bendix & \cite{BN98}, 5.4 \\
+		\thy{Dependency_Pairs} & pares dependentes e filtragem de argumentos & \cite{Ohl02}, 5.4 \\
 		\thy{Confluence} & pares críticos, ortogonalidade, redução paralela & \cite{BN98}, 6.1--6.4 \\
 		\thy{Parallel_Closed} & sistemas paralelamente fechados & \cite{BN98}, 6.4 \\
 		\bottomrule
 	\end{tabular}
 	\end{center}
 
-	Além do núcleo da lógica (\texttt{Main}), usamos quatro teorias da \texttt{HOL-Library}~\cite{HOLLibrary}: \texttt{Multiset}~\cite{HOLMultiset}, em \texttt{Reduction\_Modulo}; \texttt{FuncSet}~\cite{HOLFuncSet} e \texttt{Countable\_Set}~\cite{HOLCountableSet}, em \texttt{Universal\_Algebra}; e \texttt{Infinite\_Set}, em \texttt{Kruskal}. As noções relacionais (fechos, inversa, composição, potências, boa fundação) são as da teoria \texttt{Relation} e afins de \texttt{HOL}~\cite{HOLMain}. Os multiconjuntos do Capítulo 2, por outro lado, são definidos do zero em \texttt{Multisets}.
+	Além do núcleo da lógica (\texttt{Main}), usamos quatro teorias da \texttt{HOL-Library}~\cite{HOLLibrary}: \texttt{Multiset}~\cite{HOLMultiset}, em \texttt{Reduction\_Modulo}; \texttt{FuncSet}~\cite{HOLFuncSet} e \texttt{Countable\_Set}~\cite{HOLCountableSet}, em \texttt{Universal\_Algebra}; e \texttt{Infinite\_Set}, em \texttt{Kruskal}. A teoria \texttt{Dependency\_Pairs} também usa \texttt{Multiset} e \texttt{Infinite\_Set}. As noções relacionais (fechos, inversa, composição, potências, boa fundação) são as da teoria \texttt{Relation} e afins de \texttt{HOL}~\cite{HOLMain}. Os multiconjuntos do Capítulo 2, por outro lado, são definidos do zero em \texttt{Multisets}.
 
 	Na formalização, os termos não são restritos a uma assinatura, uma substituição é qualquer função de variáveis em termos (sem exigência de domínio finito), e supõe-se, quando necessário, um conjunto infinito de variáveis; essas diferenças em relação ao livro são indicadas nos lugares em que aparecem.

@@ -1,6 +1,6 @@
 # Projeto de Formalização em Isabelle da Disciplina de Formalismos Matemáticos da Computação
 
-Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo uma equivalência) combina os dois livros; termos e álgebra universal (Capítulo 3), relações de reescrita e unificação (Capítulo 4), terminação (Capítulo 5) e confluência (Capítulo 6) seguem Baader e Nipkow, culminando no Teorema de Birkhoff, na confluência de sistemas ortogonais e no Teorema do Fecho Paralelo de Huet.
+Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All That*, de Franz Baader e Tobias Nipkow, e *Advanced Topics in Term Rewriting*, de Enno Ohlebusch. A parte de sistemas de redução abstratos (Capítulo 2, incluindo comutação e redução módulo uma equivalência) combina os dois livros; termos e álgebra universal (Capítulo 3), relações de reescrita e unificação (Capítulo 4), terminação (Capítulo 5) e confluência (Capítulo 6) seguem Baader e Nipkow, com o método dos pares dependentes de Ohlebusch (Seção 5.4), culminando no Teorema de Birkhoff, na confluência de sistemas ortogonais e no Teorema do Fecho Paralelo de Huet.
 
 ## Principais resultados
 
@@ -23,6 +23,10 @@ Formalização em Isabelle/HOL de resultados dos livros *Term Rewriting and All 
 | Lema 5.4.7; Teorema 5.4.8 | Ordens de simplificação contêm o mergulho e são bem fundadas (assinatura finita) | `simplification_order_emb`, `simplification_order_no_chain`, `simplification_order_terminating` |
 | Teorema 5.4.14 | A ordem lexicográfica de caminhos é uma ordem de simplificação (terminação de Ackermann, Ex. 5.4.15) | `lpo_simplification_order`, `R_ack_terminating` |
 | Teorema 5.4.20 | A ordem de Knuth–Bendix é uma ordem de simplificação | `kbo.kbo_simplification_order` |
+| Ohlebusch 5.4.9 | Um SRT termina sse não há cadeia infinita de pares dependentes | `terminating_iff_no_chain` |
+| Ohlebusch 5.4.10 | Critério de terminação por quase-ordens de redução sobre regras e pares dependentes | `terminating_iff_quasi_reduction_ordering` |
+| Ohlebusch 5.4.13, 5.4.14 | Critérios por ciclos do grafo de dependência (SRTs finitos) | `terminating_iff_no_cycle_chain`, `terminating_iff_cycle_quasi_reduction_orderings` |
+| Ohlebusch 5.4.16, 5.4.17, 5.4.19 | Filtragem de argumentos e critérios com o grafo de dependência e o grafo estimado | `afs_constraints`, `terminating_iff_afs_solvable`, `terminating_iff_afs_solvable_EDG` |
 | Teorema 6.1.1 | Redução do problema da palavra para termos fechados à confluência de SRTs | `confluence_reduction` |
 | Lema 6.2.3; Teorema 6.2.4 | Lema e Teorema dos Pares Críticos | `critical_pair_lemma`, `critical_pair_theorem` |
 | Corolários 6.2.5, 6.2.6 | Critério de confluência por pares críticos e formas normais em SRTs terminantes | `terminating_confluent_iff_CP_joinable`, `terminating_confluent_iff_CP_normal_forms` |
@@ -52,6 +56,7 @@ As teorias ficam em `thys/` (sessão `Formalismos`, sobre `HOL` e `HOL-Library`)
 | `Simplification_Orders` | Ordens de simplificação e ordens polinomiais sobre os reais | Seções 5.4, 5.4.1 |
 | `LPO` | Ordem lexicográfica de caminhos | Seção 5.4.2 |
 | `KBO` | Ordens de Knuth–Bendix | Seção 5.4.4 |
+| `Dependency_Pairs` | Pares dependentes, grafos de dependência e filtragem de argumentos | Ohlebusch, Seção 5.4 |
 | `Confluence` | Pares críticos, linearidade, redução paralela e sistemas ortogonais | Seções 6.1–6.4 |
 | `Parallel_Closed` | Sistemas paralelamente fechados | Seção 6.4 |
 

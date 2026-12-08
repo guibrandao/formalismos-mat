@@ -3,7 +3,7 @@
 \label{sec:terminacao}
 %=======================================================================
 
-	Num SRT terminante e confluente, as formas normais são únicas e o problema da palavra é decidível. A terminação, porém, é indecidível em geral, e o que se faz na prática é exibir uma ordem bem fundada que oriente todas as regras. Seguimos o Capítulo 5 de~\cite{BN98}: primeiro o caso decidível dos sistemas com lados direitos fechados, depois as ordens de redução, e por fim as duas maneiras de construí-las, o método da interpretação e as ordens de simplificação. A indecidibilidade da terminação (Seção 5.1.1), provada por redução do problema da parada uniforme de máquinas de Turing, e as afirmações de decidibilidade e de complexidade do capítulo não foram formalizadas.
+	Num SRT terminante e confluente, as formas normais são únicas e o problema da palavra é decidível. A terminação, porém, é indecidível em geral, e o que se faz na prática é exibir uma ordem bem fundada que oriente todas as regras. Seguimos o Capítulo 5 de~\cite{BN98}: primeiro o caso decidível dos sistemas com lados direitos fechados, depois as ordens de redução, as duas maneiras de construí-las, o método da interpretação e as ordens de simplificação, e por fim, seguindo a Seção 5.4 de~\cite{Ohl02}, o método dos pares dependentes (\Cref{dp:sec}). A indecidibilidade da terminação (Seção 5.1.1), provada por redução do problema da parada uniforme de máquinas de Turing, e as afirmações de decidibilidade e de complexidade do capítulo não foram formalizadas.
 
 	Escrevemos \(s \supteq t\) se \(t\) é subtermo de \(s\), isto é, \(t = s\termpos{p}\) para algum \(p \in \pos{s}\), e \(s \supt t\) (ou \(t \subt s\)) se, além disso, \(p \neq \epsilon\). Dizemos que um elemento \(a\) {\em termina} (em relação a \(\rightarrow\)) se não há sequência infinita \(a = a_0 \rightarrow a_1 \rightarrow a_2 \rightarrow \cdots\); assim \(\rightarrow\) é terminante sse todo elemento termina.
 
@@ -370,3 +370,189 @@
 	\begin{example}[5.4.25; \isa{R_5_4_25_terminating}]
 		O sistema \(\{s(x) + (y + z) \rightarrow x + (s(y) + z),\ s(x_1) + (x_2 + (x_3 + x_4)) \rightarrow x_1 + (x_3 + (x_2 + x_4))\}\), cujas reduções não são limitadas por nenhuma função primitiva recursiva, termina. Usamos a ordem de Knuth--Bendix com \(s > +\), \(w(s) = w(+) = 0\) e \(w_0 = 1\): os dois lados de cada regra têm o mesmo peso e as mesmas variáveis, e (KBO2c) se aplica, pois \(s(x) \kbo x\). Na formalização, os símbolos em outras aridades têm peso \(1\), e \(s\) unário é maior que todos os outros.
 	\end{example}
+
+%-----------------------------------------------------------------------
+\subsection{O método dos pares dependentes}
+\label{dp:sec}
+%-----------------------------------------------------------------------
+
+	As ordens de simplificação não provam a terminação de sistemas como o do Exemplo 5.4.9. O método dos pares dependentes, de Arts e Giesl, não tem essa limitação: em vez de orientar diretamente as regras, ele compara os argumentos das chamadas recursivas. Esta seção segue a Seção 5.4 de~\cite{Ohl02} até o Corolário 5.4.19; os Exemplos 5.4.2 e 5.4.7 e a terminação simples por pares dependentes (Definição 5.4.20 em diante) não foram formalizados.
+
+	Uma {\em quase-ordem} é uma relação reflexiva e transitiva \(\succsim\); sua {\em parte estrita} \(\succ_s\) é dada por \(t \succ_s u\) sse \(t \succsim u\) e \(u \not\succsim t\).
+
+	\begin{definition}[Ohlebusch 5.4.1; \isa{reduction_pair}]
+		Uma {\em quase-ordem de reescrita} é uma quase-ordem que é uma relação de reescrita. Um {\em par de redução} \((\succsim, \succ)\) é formado por uma quase-ordem de reescrita \(\succsim\) e uma ordem estrita \(\succ\), bem fundada e fechada por substituições, com \({\succsim} \circ {\succ} \subseteq {\succ}\) ou \({\succ} \circ {\succsim} \subseteq {\succ}\).
+	\end{definition}
+
+	A parte estrita de uma quase-ordem fechada por substituições não precisa ser fechada por substituições (Exemplo 5.4.2). Por isso se usa outra relação estrita.
+
+	\begin{definition}[Ohlebusch 5.4.3; \isa{stable_strict}]
+		A relação {\em estável-estrita} \(\succ_{ss}\) correspondente a \(\succsim\) é dada por \(t \succ_{ss} u\) sse \(t\sigma \succ_s u\sigma\) para toda substituição fechada \(\sigma\).
+	\end{definition}
+
+	O livro supõe que toda assinatura tem uma constante; como os termos da formalização não são restritos a uma assinatura, substituições fechadas sempre existem.
+
+	\begin{lemma}[Ohlebusch 5.4.4]
+		\label{dp:5.4.4}
+		Seja \(\succsim\) uma quase-ordem fechada por substituições. Então
+		\begin{enumerate}
+			\item \(\succ_{ss}\) é irreflexiva (\isa{stable_strict_irrefl});
+			\item \(\succ_{ss}\) é transitiva (\isa{stable_strict_trans});
+			\item \(\succ_{ss}\) é fechada por substituições (\isa{stable_strict_closed_subst});
+			\item se \(\succ_s\) é fechada por substituições, \({\succ_s} \subseteq {\succ_{ss}}\) (\isa{strict_part_subset_stable_strict});
+			\item se \(\succ_s\) é bem fundada, \(\succ_{ss}\) também é (\isa{well_founded_stable_strict});
+			\item \(s \succsim t \succ_{ss} u\) implica \(s \succ_{ss} u\) (\isa{quasi_stable_strict_trans});
+			\item \(s \succ_{ss} t \succsim u\) implica \(s \succ_{ss} u\) (\isa{stable_strict_quasi_trans});
+			\item se \(\succsim\) é total, \({\succ_{ss}} \subseteq {\succ_s}\) (\isa{stable_strict_subset_strict_part}).
+		\end{enumerate}
+	\end{lemma}
+	\begin{proof}
+		(1) e (2) seguem da irreflexividade e da transitividade de \(\succ_s\); (3) e (4) seguem da definição, pois a composição de uma substituição fechada com outra é fechada. Em (5), uma cadeia \(t_0 \succ_{ss} t_1 \succ_{ss} \cdots\) daria a cadeia \(t_0\sigma \succ_s t_1\sigma \succ_s \cdots\) para uma substituição fechada \(\sigma\). (6) e (7) seguem da transitividade de \(\succsim\) e do fecho por substituições, e (8) é imediato.
+	\end{proof}
+
+	Daqui em diante, \(\succ\) denota sempre a relação estável-estrita de \(\succsim\).
+
+	\begin{definition}[Ohlebusch 5.4.5; \isa{quasi_reduction_ordering}]
+		Uma quase-ordem é {\em bem fundada} se sua relação estável-estrita é bem fundada. Uma {\em quase-ordem de redução} é uma quase-ordem de reescrita bem fundada.
+	\end{definition}
+
+	Pelo \Cref{dp:5.4.4}, se \(\succsim\) é uma quase-ordem de redução, \((\succsim, \succ)\) é um par de redução (\isa{quasi_reduction_ordering_reduction_pair}).
+
+	\paragraph{Pares dependentes.} Um símbolo é {\em definido} em \(R\) se é a raiz de algum lado esquerdo. Para cada símbolo \(f\) introduzimos um {\em símbolo de tupla} novo \(F\), e escrevemos \(\vec s\) para uma sequência de termos \(s_1, \ldots, s_n\).
+
+	\begin{definition}[Ohlebusch 5.4.6; \isa{DP}]
+		Se \(f(\vec s) \rightarrow C[g(\vec t)]\) é uma regra de \(R\) e \(g\) é definido, então \((F(\vec s), G(\vec t))\) é um {\em par dependente} de \(R\). O conjunto dos pares dependentes é \(\DP{R}\).
+	\end{definition}
+
+	\begin{remark}
+		Na formalização, os símbolos da assinatura estendida são \(\mathit{Sym}\,f\) (o símbolo original) e \(\mathit{Tup}\,f\) (o símbolo de tupla \(F\)), este para todo \(f\), e não só para os definidos; isso não muda nada, pois só os definidos aparecem nos pares. Como as aridades não são fixas, ``\(g\) definido'' significa que \(g\) é raiz de um lado esquerdo com o mesmo número de argumentos. \(R\) reescreve os termos da assinatura estendida através do seu mergulho nela.
+	\end{remark}
+
+	\begin{definition}[Ohlebusch 5.4.8; \isa{dp_chain}, \isa{minimal_chain}]
+		Uma sequência \((s_0, t_0)(s_1, t_1)\cdots\) de pares de um conjunto \(P\) é uma {\em \(R\)-cadeia} se existem substituições \(\sigma_0, \sigma_1, \ldots\) com \(\sigma_i(t_i) \rightarrow_R^* \sigma_{i+1}(s_{i+1})\) para todo \(i\). Ela é {\em minimal} se todos os \(\sigma_i(s_i)\) e \(\sigma_i(t_i)\) terminam.
+	\end{definition}
+
+	O livro supõe que ocorrências diferentes de pares têm variáveis disjuntas e usa uma única substituição; uma substituição para cada elemento da sequência é equivalente e dispensa essa convenção. Dizemos que um termo é {\em minimal não terminante} se não termina, mas todos os seus subtermos próprios terminam; todo termo que não termina contém um (\isa{minimal_nonterminating_subterm}).
+
+	\begin{theorem}[Ohlebusch 5.4.9; \isa{terminating_iff_no_chain}]
+		\label{dp:5.4.9}
+		Um SRT \(R\) termina sse não existe \(R\)-cadeia infinita de pares de \(\DP{R}\). Se \(R\) não termina, existe uma \(R\)-cadeia infinita minimal (\isa{nonterminating_minimal_chain}).
+	\end{theorem}
+	\begin{proof}
+		Suponha que \(R\) não termina, e seja \(f(\vec s)\) minimal não terminante. Como os \(s_i\) terminam, uma redução infinita a partir de \(f(\vec s)\) primeiro reduz os argumentos a \(\sigma(\vec l)\) e depois aplica na raiz uma regra \(f(\vec l) \rightarrow r\), com \(\sigma(r)\) não terminante. Os \(\sigma(x)\) com \(x \in \vars{l} \supseteq \vars{r}\) terminam, logo \(r\) tem um subtermo \(g(\vec u)\) com \(\sigma(g(\vec u))\) minimal não terminante; \(g\) é definido, pois a redução infinita a partir de \(\sigma(g(\vec u))\) também tem um passo na raiz. Assim \((F(\vec l), G(\vec u)) \in \DP{R}\) e, como nenhuma regra se aplica na raiz de um símbolo de tupla, \(F(\vec s) \rightarrow_R^* \sigma(F(\vec l))\). Repetindo o argumento a partir de \(g(\sigma(\vec u))\), obtemos uma cadeia infinita, que é minimal porque \(\sigma(F(\vec l))\) e \(\sigma(G(\vec u))\) têm argumentos terminantes.
+
+		Reciprocamente, seja \((s_i, t_i)_i\) uma cadeia infinita, com \((s_i, t_i)\) obtido da regra \(f_i(\vec l_i) \rightarrow r_i\) e \(r_i \supteq g_i(\vec u_i)\). Apagando as marcas de tupla, \(\sigma_i(s_i)\) vira \(a_i := \sigma_i(f_i(\vec l_i))\), e
+			\[a_i \rightarrow_R \sigma_i(r_i) \supteq \sigma_i(g_i(\vec u_i)) \rightarrow_R^* a_{i+1}.\]
+		Logo \(a_i \rightarrow_R^+ w_i \supteq a_{i+1}\) para todo \(i\), e, pela compatibilidade com contextos, \(a_0\) não termina (\isa{nonterminating_trancl_supteq}).
+	\end{proof}
+
+	\begin{theorem}[Ohlebusch 5.4.10; \isa{terminating_iff_quasi_reduction_ordering}]
+		\label{dp:5.4.10}
+		\(R\) termina sse existe uma quase-ordem de redução \(\succsim\) sobre os termos da assinatura estendida com \(l \succsim r\) para toda regra \(l \rightarrow r\) de \(R\) e \(s \succ t\) para todo par \((s, t) \in \DP{R}\).
+	\end{theorem}
+	\begin{proof}
+		Se \(R\) não termina, tome uma cadeia infinita \((s_i, t_i)_i\) pelo \Cref{dp:5.4.9}. Como \(\succsim\) é uma quase-ordem de reescrita que contém \(R\), temos \({\rightarrow_R^*} \subseteq {\succsim}\), logo \(\sigma_i(t_i) \succsim \sigma_{i+1}(s_{i+1})\); pelo \Cref{dp:5.4.4}(3), \(\sigma_i(s_i) \succ \sigma_i(t_i)\). Pelo item (7), \(\sigma_0(s_0) \succ \sigma_1(s_1) \succ \cdots\), o que contradiz a boa fundação de \(\succ\).
+
+		Reciprocamente, pelo lema a seguir, \(R' := R \cup \DP{R}\) termina. Tomamos \({\succsim} := {\rightarrow_{R'}^*}\): sua parte estrita está contida em \(\rightarrow_{R'}^+\), que é bem fundada, e pelo \Cref{dp:5.4.4}(5) \(\succsim\) é uma quase-ordem de redução. Ela contém \(R\), e para \((s, t) \in \DP{R}\) e \(\sigma\) qualquer, \(\sigma(s) \rightarrow_{R'} \sigma(t)\) e \(\sigma(t) \not\rightarrow_{R'}^* \sigma(s)\), pois senão \(\sigma(s) \rightarrow_{R'}^+ \sigma(s)\); logo \(s \succ t\).
+	\end{proof}
+
+	\begin{lemma}[\isa{terminating_dp_ext}]
+		\label{dp:ext}
+		Se \(R\) termina, \(R' = R \cup \DP{R}\) termina.
+	\end{lemma}
+	\begin{proof}
+		Seja \(z\) uma variável fixa. Para um termo \(s\), seja \([s]\) o termo obtido substituindo por \(z\) todo subtermo com um símbolo de tupla na raiz (\isa{proj}), e \(M(s)\) o multiconjunto desses subtermos maximais (\isa{tsubs}).
+
+		(1) Um passo \(s \rightarrow_{R'} s'\) ou dá \([s] \rightarrow_R [s']\), sem criar subtermos novos com símbolo de tupla na raiz, ou mantém \([s] = [s']\) e troca um elemento \(t\) de \(M(s)\) por um \(t'\) com \(t \rightarrow_{R'} t'\) (\isa{proj_tsubs_step}). De fato, se o redex está acima de todo símbolo de tupla, a regra usada é de \(R\), pois as regras de \(\DP{R}\) têm um símbolo de tupla na raiz; caso contrário, o passo ocorre dentro de um elemento de \(M(s)\), cujo reduto ainda tem um símbolo de tupla na raiz.
+
+		(2) Se todos os elementos de \(M(s)\) terminam, \(s\) termina (\isa{terminating_from_tsubs}): por (1), por indução em \([s]\) com respeito a \(\rightarrow_R\) e, para \([s]\) fixo, em \(M(s)\) com respeito à extensão multiconjunto de \(\rightarrow_{R'}\) restrita aos termos terminantes, que é bem fundada.
+
+		(3) Se os \(a_i\) terminam, \(F(\vec a)\) termina (\isa{terminating_from_Tup_dp_ext}). Senão, \(F(\vec a)\) é minimal não terminante, e, como no \Cref{dp:5.4.9}, se reduz nos argumentos a \(\sigma(F(\vec l))\) e aplica na raiz um par \((F(\vec l), G(\vec u)) \in \DP{R}\) com \(\sigma(G(\vec u))\) não terminante. Os argumentos de \(\sigma(G(\vec u))\) terminam por (2): seus subtermos com símbolo de tupla na raiz estão nos \(\sigma(x)\) com \(x \in \vars{\vec u} \subseteq \vars{\vec l}\), logo nos argumentos terminantes de \(\sigma(F(\vec l))\). Repetindo, obtemos pares \((s_i, t_i) \in \DP{R}\) e substituições \(\sigma_i\) com \(\sigma_i(t_i) = G_i(\vec c_i)\), \(\sigma_{i+1}(s_{i+1}) = G_i(\vec b_i)\) e \(\vec c_i \rightarrow_{R'}^* \vec b_i\). Por (1), \([\vec c_i] \rightarrow_R^* [\vec b_i]\), e com as substituições \(x \mapsto [\sigma_i(x)]\) obtemos uma \(R\)-cadeia infinita, contra o \Cref{dp:5.4.9}.
+
+		Por fim, todo termo termina, por indução estrutural: variáveis e termos com um símbolo original na raiz por (2), e termos com um símbolo de tupla na raiz por (3).
+	\end{proof}
+
+	\begin{remark}
+		O livro só esboça a terminação de \(R'\): parte de um termo minimal não terminante, argumenta que sua raiz é um símbolo de tupla e constrói a cadeia. A formalização separa o argumento em (1)--(3), com a indução lexicográfica de (2) no lugar da afirmação de que, a partir de certo ponto, todos os redutos estão abaixo de um símbolo de tupla. Ela usa a extensão multiconjunto de \texttt{HOL-Library.Multiset}~\cite{HOLMultiset}, e não a do \Cref{ord:2.3.12}.
+	\end{remark}
+
+	\paragraph{O grafo de dependência.} Para SRTs finitos, só os pares que podem se repetir numa cadeia importam.
+
+	\begin{definition}[Ohlebusch 5.4.11, 5.4.12; \isa{DG}, \isa{cycle}]
+		O {\em grafo de dependência} \(\DG{R}\) tem como vértices os pares de \(\DP{R}\) e uma aresta de \((s, t)\) para \((u, v)\) se \((s, t)(u, v)\) é uma cadeia, isto é, \(\sigma(t) \rightarrow_R^* \tau(u)\) para alguns \(\sigma\), \(\tau\). Num grafo \(G\) sobre os pares, um conjunto não vazio \(P\) é um {\em ciclo} se quaisquer \(a, b \in P\) são ligados por um caminho não vazio de \(G\) que só passa por elementos de \(P\).
+	\end{definition}
+
+	\begin{lemma}[\isa{dp_chain_cycle}]
+		\label{dp:cycle}
+		Se \(\DP{R}\) é finito, toda cadeia infinita tem uma cauda formada por pares de um ciclo \(P\) de \(\DG{R}\) em que cada par de \(P\) ocorre infinitas vezes.
+	\end{lemma}
+	\begin{proof}
+		Seja \(P\) o conjunto dos pares que ocorrem infinitas vezes. Como \(\DP{R}\) é finito, \(P \neq \emptyset\), e a partir de algum índice \(k\) só ocorrem pares de \(P\). Pares consecutivos da cadeia formam uma aresta de \(\DG{R}\). Dados \(a, b \in P\), escolha \(i \geq k\) com \(a\) na posição \(i\) e \(j > i\) com \(b\) na posição \(j\); o trecho da cadeia entre \(i\) e \(j\) é um caminho de \(a\) a \(b\) dentro de \(P\).
+	\end{proof}
+
+	Um SRT finito tem finitos pares dependentes (\isa{finite_DP}).
+
+	\begin{theorem}[Ohlebusch 5.4.13; \isa{terminating_iff_no_cycle_chain}]
+		Um SRT finito \(R\) termina sse, para todo ciclo \(P\) de \(\DG{R}\), não existe \(R\)-cadeia infinita de pares de \(P\).
+	\end{theorem}
+	\begin{proof}
+		Segue do \Cref{dp:5.4.9}, pois os ciclos estão contidos em \(\DP{R}\), e do \Cref{dp:cycle}.
+	\end{proof}
+
+	\begin{theorem}[Ohlebusch 5.4.14; \isa{terminating_iff_cycle_quasi_reduction_orderings}]
+		\label{dp:5.4.14}
+		Um SRT finito \(R\) termina sse, para todo ciclo \(P\) de \(\DG{R}\), existe uma quase-ordem de redução \(\succsim\) com
+		\begin{itemize}
+			\item \(l \succsim r\) para toda regra \(l \rightarrow r\) de \(R\),
+			\item \(s \succsim t\) para todo \((s, t) \in P\), e
+			\item \(s \succ t\) para algum \((s, t) \in P\).
+		\end{itemize}
+	\end{theorem}
+	\begin{proof}
+		A ida segue da prova do \Cref{dp:5.4.10}, com \({\succsim} = {\rightarrow_{R'}^*}\). Para a volta, se \(R\) não termina, o \Cref{dp:5.4.9} e o \Cref{dp:cycle} dão uma cadeia infinita \((s_i, t_i)_i\) de pares de um ciclo \(P\) em que cada par de \(P\) ocorre infinitas vezes. Como na prova do \Cref{dp:5.4.10}, \(\sigma_i(s_i) \succsim \sigma_j(s_j)\) para \(i \leq j\) (\isa{dp_chain_quasi_descent}), e \(\sigma_i(s_i) \succ \sigma_{i+1}(s_{i+1})\) se \((s_i, t_i)\) é o par com \(s \succ t\). Esse par ocorre nas posições \(e_0 < e_1 < \cdots\), e pelo \Cref{dp:5.4.4}(7), \(\sigma_{e_0}(s_{e_0}) \succ \sigma_{e_1}(s_{e_1}) \succ \cdots\), absurdo.
+	\end{proof}
+
+	Ao contrário do \Cref{dp:5.4.10}, cada ciclo pode usar uma quase-ordem diferente.
+
+	\paragraph{Filtragem de argumentos.} Para achar essas quase-ordens, costuma-se primeiro descartar argumentos dos termos.
+
+	\begin{definition}[Ohlebusch 5.4.15; \isa{afs}]
+		Um {\em sistema de filtragem de argumentos} (AFS) \(A\) tem no máximo uma regra \(f(x_1, \ldots, x_n) \rightarrow r\) para cada símbolo \(f\) de aridade \(n\), onde \(r\) é uma das variáveis \(x_i\) ou \(f'(x_{i_1}, \ldots, x_{i_m})\), com \(f'\) um símbolo novo e \(i_1, \ldots, i_m\) distintos. Todo AFS é convergente, e escrevemos \(\afsnf{t}\) para a forma normal de \(t\).
+	\end{definition}
+
+	\begin{remark}
+		Na formalização, um AFS é uma função \(\pi\) que associa a cada par \((f, n)\) nenhuma regra, uma projeção num argumento \(i\) ou uma lista \([i_1, \ldots, i_m]\) de argumentos mantidos, e \(\afsnf{t}\) é calculada diretamente por recursão em \(t\). Como os termos não têm aridades fixas, o símbolo novo \(f'\) é o próprio \(f\) com menos argumentos. As condições sobre os índices (\isa{afs_wf}) não são necessárias para os resultados a seguir.
+	\end{remark}
+
+	\begin{lemma}[Ohlebusch 5.4.16; \isa{afs_constraints}]
+		\label{dp:5.4.16}
+		Seja \(A\) um AFS. Se uma quase-ordem de redução \(\succsim\) satisfaz \(\afsnf{s} \succsim \afsnf{t}\) e \(\afsnf{s} \succ \afsnf{t}\) para as desigualdades \(s \succsim t\) e \(s \succ t\) de um conjunto, então alguma quase-ordem de redução satisfaz as desigualdades originais.
+	\end{lemma}
+	\begin{proof}
+		Seja \(u \succsim' v\) sse \(\afsnf{u} \succsim \afsnf{v}\); é uma quase-ordem de redução (\isa{afs_ord_quasi_reduction_ordering}). O fecho por substituições segue de \(\afsnf{(t\sigma)} = (\afsnf{t})(\afsnf{\sigma})\), com \((\afsnf{\sigma})(x) := \afsnf{(\sigma(x))}\). Para os contextos, se \(\afsnf{u} \succsim \afsnf{v}\), a filtragem de \(f(\ldots, u, \ldots)\) descarta esse argumento, projeta nele ou o mantém, e nos três casos \(\afsnf{f(\ldots, u, \ldots)} \succsim \afsnf{f(\ldots, v, \ldots)}\). A boa fundação vem de que, para uma substituição fechada \(\sigma\), \(s \succ' t\) implica \(\afsnf{(s\sigma)} \succ \afsnf{(t\sigma)}\), pois \(\afsnf{}\) preserva termos fechados. Pelo mesmo motivo, \(\afsnf{s} \succ \afsnf{t}\) implica \(s \succ' t\) (\isa{afs_ord_stable_strict}).
+	\end{proof}
+
+	\begin{corollary}[Ohlebusch 5.4.17; \isa{terminating_iff_afs_solvable}]
+		\label{dp:5.4.17}
+		Um SRT finito \(R\) termina sse, para todo ciclo \(P\) de \(\DG{R}\), existem um AFS \(A\) e uma quase-ordem de redução \(\succsim\) com \(\afsnf{l} \succsim \afsnf{r}\) para toda regra \(l \rightarrow r\) de \(R\), \(\afsnf{s} \succsim \afsnf{t}\) para todo \((s, t) \in P\) e \(\afsnf{s} \succ \afsnf{t}\) para algum \((s, t) \in P\).
+	\end{corollary}
+	\begin{proof}
+		A volta segue do \Cref{dp:5.4.16} e do \Cref{dp:5.4.14}; a ida, do \Cref{dp:5.4.14} com o AFS vazio.
+	\end{proof}
+
+	\paragraph{O grafo de dependência estimado.} Decidir se dois pares formam uma cadeia é indecidível em geral, mas basta usar uma aproximação do grafo que preserve os ciclos. \(\CAP(t)\) substitui cada subtermo de \(t\) com raiz definida por uma variável nova, e \(\REN(t)\) substitui cada ocorrência de variável por uma variável nova.
+
+	\begin{definition}[Ohlebusch 5.4.18; \isa{EDG}]
+		O {\em grafo de dependência estimado} \(\EDG{R}\) tem os mesmos vértices que \(\DG{R}\) e uma aresta de \((s, t)\) para \((u, v)\) se \(\REN(\CAP(t))\) e \(u\) são unificáveis.
+	\end{definition}
+
+	\begin{remark}
+		A formalização calcula \(\REN(\CAP(t))\) de uma vez (\isa{rencap}), chamando de \(\mathit{Inr}\,p\) a variável nova introduzida na posição \(p\); as variáveis de \(u\) são renomeadas para \(\mathit{Inl}\,x\), o que separa as variáveis dos dois termos.
+	\end{remark}
+
+	\begin{corollary}[Ohlebusch 5.4.19; \isa{terminating_iff_afs_solvable_EDG}]
+		O \Cref{dp:5.4.17} vale com \(\EDG{R}\) no lugar de \(\DG{R}\).
+	\end{corollary}
+	\begin{proof}
+		Basta ver que \(\DG{R} \subseteq \EDG{R}\) (\isa{DG_subset_EDG}): todo ciclo de \(\DG{R}\) é então ciclo de \(\EDG{R}\), e a prova do \Cref{dp:5.4.17} vale para qualquer grafo entre \(\DG{R}\) e \(\DP{R} \times \DP{R}\) (\isa{terminating_iff_afs_solvable_graph}). Mostramos, por indução em \(t\), que \(\sigma(t) \rightarrow_R^* w\) implica que \(\REN(\CAP(t))\) casa com \(w\) (\isa{rencap_match}). Se \(t\) é uma variável ou tem raiz definida, \(\REN(\CAP(t))\) é uma variável. Senão, \(t = f(\vec t)\) e nenhuma regra se aplica na raiz, logo \(w = f(\vec w)\) com \(\sigma(t_i) \rightarrow_R^* w_i\), e usamos a hipótese de indução, pois as variáveis introduzidas em argumentos diferentes são distintas. Se \(\sigma(t) \rightarrow_R^* \tau(u)\), o casamento de \(\REN(\CAP(t))\) com \(\tau(u)\), junto com \(\tau\) nas variáveis de \(u\), é um unificador de \(\REN(\CAP(t))\) e \(u\).
+	\end{proof}
