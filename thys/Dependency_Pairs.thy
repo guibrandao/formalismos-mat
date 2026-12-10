@@ -1963,4 +1963,166 @@ corollary terminating_iff_afs_solvable_EDG:
 
 end
 
+subsection \<open>Example: applying Theorem 5.4.13 directly\<close>
+
+text \<open>The TRS \<open>R = {f(s(x), y) \<rightarrow> f(x, s(y)), g(x) \<rightarrow> f(x, 0)}\<close> terminates. Its dependency
+  pairs are \<open>P = (F(s(x), y), F(x, s(y)))\<close> and \<open>Q = (G(x), F(x, 0))\<close>. No arc of the dependency
+  graph points to \<open>Q\<close>, so the only possible cycle is \<open>{P}\<close>. Every rewrite step preserves the
+  number of symbols \<open>s\<close>, and in a chain of copies of \<open>P\<close> this number drops by one from
+  \<open>\<sigma>\<^sub>i(x)\<close> to \<open>\<sigma>\<^sub>i\<^sub>+\<^sub>1(x)\<close>; hence there is no infinite chain, and Theorem 5.4.13 applies.
+  (The example is not from the book.)\<close>
+
+datatype ex_sym = ExF | ExG | ExS | ExZ
+
+definition R_ex :: "(ex_sym, nat) term rel" where
+  "R_ex = {(Fun ExF [Fun ExS [Var 0], Var 1], Fun ExF [Var 0, Fun ExS [Var 1]]),
+           (Fun ExG [Var 0], Fun ExF [Var 0, Fun ExZ []])}"
+
+interpretation R_ex: TRS R_ex
+  by unfold_locales (auto simp: R_ex_def rewrite_rule_def)
+
+text \<open>The number of symbols \<open>s\<close> of a term.\<close>
+
+fun count_S :: "(ex_sym dpsym, 'v) term \<Rightarrow> nat" where
+  "count_S (Var x) = 0"
+| "count_S (Fun h ts) = (if h = Sym ExS then 1 else 0) + sum_list (map count_S ts)"
+
+text \<open>Two terms whose instances all have the same number of \<open>s\<close>. This is a rewrite relation
+  containing both rules (the two sides of each rule have the same number of \<open>s\<close>, and every
+  variable occurs once on each side), so it contains \<open>\<rightarrow>\<^sub>R\<close> by Exercise 4.5.\<close>
+
+definition same_count_S :: "(ex_sym dpsym, 'v) term rel" where
+  "same_count_S = {(u, v). \<forall>\<tau>. count_S (\<tau> \<cdot> u) = count_S (\<tau> \<cdot> v)}"
+
+lemma rewrite_relation_same_count_S: "rewrite_relation same_count_S"
+  unfolding rewrite_relation_def compatible_ops_def closed_subst_def same_count_S_def
+  by (auto simp flip: subst_compose_apply)
+
+lemma lift_R_ex_same_count_S: "lift_trs R_ex \<subseteq> same_count_S"
+  by (auto simp: R_ex_def fmap_trs_def same_count_S_def)
+
+lemma rsteps_count_S:
+  assumes "(u, v) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+  shows "count_S u = count_S v"
+proof -
+  have "rstep (lift_trs R_ex) \<subseteq> same_count_S"
+    by (rule rstep_least[OF lift_R_ex_same_count_S rewrite_relation_same_count_S])
+  then have "(u, v) \<in> same_count_S\<^sup>*" using assms rtrancl_mono by blast
+  then show ?thesis
+  proof (induct rule: rtrancl_induct)
+    case (step v w)
+    from step(2) have "count_S (Var \<cdot> v) = count_S (Var \<cdot> w)" unfolding same_count_S_def by blast
+    with step(3) show ?case by simp
+  qed simp
+qed
+
+definition P_ex :: "(ex_sym, nat) dp" where
+  "P_ex = (Fun (Tup ExF) [Fun (Sym ExS) [Var 0], Var 1], Fun (Tup ExF) [Var 0, Fun (Sym ExS) [Var 1]])"
+
+definition Q_ex :: "(ex_sym, nat) dp" where
+  "Q_ex = (Fun (Tup ExG) [Var 0], Fun (Tup ExF) [Var 0, Fun (Sym ExZ) []])"
+
+lemma DP_R_ex: "DP R_ex \<subseteq> {P_ex, Q_ex}"
+proof
+  fix st assume st_in: "st \<in> DP R_ex"
+  obtain s t where st_eq: "st = (s, t)" by fastforce
+  from st_in[unfolded st_eq] obtain f ss r g ts where s: "s = Fun (Tup f) (map lift ss)"
+    and t: "t = Fun (Tup g) (map lift ts)"
+    and rule: "(Fun f ss, r) \<in> R_ex" and sub: "r \<unrhd> Fun g ts" and def: "defined R_ex (g, length ts)"
+    by (rule DPE)
+  have st: "st = (Fun (Tup f) (map lift ss), Fun (Tup g) (map lift ts))"
+    using st_eq s t by simp
+  have defd: "g = ExF \<and> length ts = 2 \<or> g = ExG \<and> length ts = 1"
+    using def unfolding defined_iff R_ex_def by auto
+  from rule have "(f = ExF \<and> ss = [Fun ExS [Var 0], Var 1] \<and> r = Fun ExF [Var 0, Fun ExS [Var 1]]) \<or>
+      (f = ExG \<and> ss = [Var 0] \<and> r = Fun ExF [Var 0, Fun ExZ []])"
+    unfolding R_ex_def by auto
+  then show "st \<in> {P_ex, Q_ex}"
+  proof (elim disjE conjE)
+    assume "f = ExF" "ss = [Fun ExS [Var 0], Var 1]" "r = Fun ExF [Var 0, Fun ExS [Var 1]]"
+    with sub defd have "g = ExF" "ts = [Var 0, Fun ExS [Var 1]]"
+      by (auto simp: supteq_iff_supt_or_eq Fun_supt_iff)
+    with \<open>f = ExF\<close> \<open>ss = _\<close> show ?thesis unfolding st P_ex_def by simp
+  next
+    assume "f = ExG" "ss = [Var 0]" "r = Fun ExF [Var 0, Fun ExZ []]"
+    with sub defd have "g = ExF" "ts = [Var 0, Fun ExZ []]"
+      by (auto simp: supteq_iff_supt_or_eq Fun_supt_iff)
+    with \<open>f = ExG\<close> \<open>ss = _\<close> show ?thesis unfolding st Q_ex_def by simp
+  qed
+qed
+
+text \<open>No arc points to \<open>Q\<close>: both right-hand sides have root \<open>F\<close>, which is never rewritten at
+  the root, so they never reduce to an instance of \<open>G(x)\<close>.\<close>
+
+lemma no_arc_to_Q_ex: "(a, Q_ex) \<notin> DG R_ex"
+proof
+  assume "(a, Q_ex) \<in> DG R_ex"
+  then obtain \<sigma> \<tau> where a: "a \<in> DP R_ex"
+    and red: "(\<sigma> \<cdot> snd a, \<tau> \<cdot> fst Q_ex) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+    unfolding DG_def by blast
+  from a DP_R_ex obtain ts where "snd a = Fun (Tup ExF) ts" by (auto simp: P_ex_def Q_ex_def)
+  with red have red': "(Fun (Tup ExF) (map (\<lambda>t. \<sigma> \<cdot> t) ts), \<tau> \<cdot> fst Q_ex) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+    by simp
+  have "root_stable (lift_trs R_ex) (Tup ExF) (length (map (\<lambda>t. \<sigma> \<cdot> t) ts))"
+    by (rule root_stable_Tup) (rule R_ex.rewrite_rule_lhs)
+  from rtrancl_rstep_root_stable[OF red' this] show False by (auto simp: Q_ex_def)
+qed
+
+lemma cycle_R_ex: "cycle (DG R_ex) C \<Longrightarrow> C \<subseteq> {P_ex}"
+proof
+  fix c assume cyc: "cycle (DG R_ex) C" and c: "c \<in> C"
+  from cyc have "C \<subseteq> DP R_ex" by (rule cycle_DG_subset)
+  with c DP_R_ex have "c = P_ex \<or> c = Q_ex" by blast
+  moreover have "c \<noteq> Q_ex"
+  proof
+    assume "c = Q_ex"
+    with cyc c have "(Q_ex, Q_ex) \<in> (DG R_ex \<inter> C \<times> C)\<^sup>+" unfolding cycle_def by blast
+    then obtain b where "(b, Q_ex) \<in> DG R_ex" by (blast elim: tranclE)
+    with no_arc_to_Q_ex show False by blast
+  qed
+  ultimately show "c \<in> {P_ex}" by blast
+qed
+
+text \<open>In a chain of copies of \<open>P\<close>, \<open>\<sigma>\<^sub>i(x) \<rightarrow>\<^sup>* s(\<sigma>\<^sub>i\<^sub>+\<^sub>1(x))\<close> in the first arguments, so the
+  number of \<open>s\<close> drops by one at each step: \<open>n\<^sub>0 = k + n\<^sub>k\<close> for all \<open>k\<close>, which is impossible.\<close>
+
+lemma no_chain_P_ex: "\<not> dp_chain R_ex {P_ex} ch \<sigma>"
+proof
+  assume chain: "dp_chain R_ex {P_ex} ch \<sigma>"
+  have step: "count_S (\<sigma> i 0) = Suc (count_S (\<sigma> (Suc i) 0))" for i
+  proof -
+    from dp_chainD[OF chain] have "ch i = P_ex" "ch (Suc i) = P_ex"
+      and red: "(\<sigma> i \<cdot> snd (ch i), \<sigma> (Suc i) \<cdot> fst (ch (Suc i))) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+      by auto
+    then have red': "(Fun (Tup ExF) [\<sigma> i 0, Fun (Sym ExS) [\<sigma> i 1]],
+        Fun (Tup ExF) [Fun (Sym ExS) [\<sigma> (Suc i) 0], \<sigma> (Suc i) 1]) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+      by (simp add: P_ex_def)
+    have "root_stable (lift_trs R_ex) (Tup ExF) (length [\<sigma> i 0, Fun (Sym ExS) [\<sigma> i 1]])"
+      by (rule root_stable_Tup) (rule R_ex.rewrite_rule_lhs)
+    from rtrancl_rstep_root_stable[OF red' this]
+    have "(\<sigma> i 0, Fun (Sym ExS) [\<sigma> (Suc i) 0]) \<in> (rstep (lift_trs R_ex))\<^sup>*"
+      by (metis length_Cons list.size(3) nth_Cons_0 term.inject(2) zero_less_Suc)
+    from rsteps_count_S[OF this] show ?thesis by simp
+  qed
+  have "count_S (\<sigma> 0 0) = k + count_S (\<sigma> k 0)" for k
+  proof (induct k)
+    case (Suc k)
+    then show ?case using step[of k] by simp
+  qed simp
+  from this[of "Suc (count_S (\<sigma> 0 0))"] show False by simp
+qed
+
+theorem R_ex_terminating: "R_ex.is_terminating"
+proof -
+  have "finite R_ex" by (simp add: R_ex_def)
+  moreover have "\<forall>C. cycle (DG R_ex) C \<longrightarrow> (\<nexists>ch \<sigma>. dp_chain R_ex C ch \<sigma>)"
+  proof (intro allI impI notI)
+    fix C assume "cycle (DG R_ex) C" and "\<exists>ch \<sigma>. dp_chain R_ex C ch \<sigma>"
+    then obtain ch \<sigma> where "dp_chain R_ex C ch \<sigma>" and "C \<subseteq> {P_ex}" using cycle_R_ex by blast
+    then have "dp_chain R_ex {P_ex} ch \<sigma>" by (rule dp_chain_mono[rotated])
+    with no_chain_P_ex show False by blast
+  qed
+  ultimately show ?thesis using R_ex.terminating_iff_no_cycle_chain by blast
+qed
+
 end
